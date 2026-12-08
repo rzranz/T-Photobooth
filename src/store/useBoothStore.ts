@@ -6,6 +6,9 @@ export const LAYOUT_SLOT_COUNTS: Record<LayoutId, number> = {
   "grid-2x2": 4,
   "duo-2": 2,
   "polaroid-1": 1,
+  "strip-3": 3,
+  "grid-3x2": 6,
+  "bento-3": 3,
 };
 
 interface BoothState {
@@ -49,7 +52,7 @@ function createEmptySlots(layout: LayoutId): (string | null)[] {
 }
 
 export const useBoothStore = create<BoothState>((set) => ({
-  stage: "setup",
+  stage: "landing",
   sourceMode: "camera",
   layout: "strip-4",
   photos: createEmptySlots("strip-4"),

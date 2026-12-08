@@ -52,6 +52,39 @@ export const LAYOUT_CATALOG: LayoutMeta[] = [
     canvasWidth: 960,
     gap: 0,
   },
+  {
+    id: "strip-3",
+    name: "3-Cut Strip",
+    subtitle: "1×3 K-Studio",
+    slotCount: 3,
+    cols: 1,
+    rows: 3,
+    aspectRatio: 4 / 3,
+    canvasWidth: 820,
+    gap: 28,
+  },
+  {
+    id: "grid-3x2",
+    name: "6-Cut Mini",
+    subtitle: "2×3 Korean Grid",
+    slotCount: 6,
+    cols: 2,
+    rows: 3,
+    aspectRatio: 4 / 3,
+    canvasWidth: 1120,
+    gap: 24,
+  },
+  {
+    id: "bento-3",
+    name: "Bento 3-Mix",
+    subtitle: "1 Hero + 2 Grid",
+    slotCount: 3,
+    cols: 2,
+    rows: 2,
+    aspectRatio: 4 / 3,
+    canvasWidth: 1080,
+    gap: 24,
+  },
 ];
 
 export const FRAME_CATALOG: FrameMeta[] = [
@@ -135,6 +168,54 @@ export const FRAME_CATALOG: FrameMeta[] = [
     slotRadius: 0,
     isDark: false,
   },
+  {
+    id: "f1-paddock",
+    name: "F1 Paddock",
+    category: "trend",
+    swatch: "linear-gradient(135deg, #0E0E12 0%, #1F1F26 70%, #E10600 100%)",
+    slotRadius: 4,
+    isDark: true,
+  },
+  {
+    id: "driver-license",
+    name: "ID License",
+    category: "trend",
+    swatch: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 55%, #FCE7F3 100%)",
+    slotRadius: 10,
+    isDark: false,
+  },
+  {
+    id: "coquette-ribbon",
+    name: "Coquette Bow",
+    category: "genz",
+    swatch: "linear-gradient(135deg, #FFF1F5 0%, #FCE7F3 100%)",
+    slotRadius: 20,
+    isDark: false,
+  },
+  {
+    id: "pixel-arcade",
+    name: "Pixel Pop",
+    category: "genz",
+    swatch: "linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 60%, #FCE7F3 100%)",
+    slotRadius: 6,
+    isDark: false,
+  },
+  {
+    id: "matcha-cloud",
+    name: "Matcha Cloud",
+    category: "genz",
+    swatch: "linear-gradient(135deg, #F2F7F0 0%, #DCFCE7 60%, #FEF9C3 100%)",
+    slotRadius: 22,
+    isDark: false,
+  },
+  {
+    id: "cherry-soda",
+    name: "Cherry Gingham",
+    category: "genz",
+    swatch: "linear-gradient(135deg, #FFF5F7 0%, #FFE4E6 100%)",
+    slotRadius: 16,
+    isDark: false,
+  },
 ];
 
 export function getLayoutMeta(layoutId: LayoutId): LayoutMeta {
@@ -174,6 +255,22 @@ export function computeGeometry(layoutId: LayoutId, frameId: FrameId): FrameGeom
     padX = 52;
     padTop = 52;
     padBottom = 172;
+  } else if (frameId === "f1-paddock") {
+    padX = 52;
+    padTop = 136;
+    padBottom = 178;
+  } else if (frameId === "driver-license") {
+    padX = 56;
+    padTop = 148;
+    padBottom = 200;
+  } else if (frameId === "pixel-arcade") {
+    padX = 52;
+    padTop = 112;
+    padBottom = 160;
+  } else if (frameId === "coquette-ribbon" || frameId === "cherry-soda") {
+    padX = 56;
+    padTop = 84;
+    padBottom = 172;
   } else if (layoutId === "polaroid-1") {
     padX = 64;
     padTop = 64;
@@ -181,22 +278,36 @@ export function computeGeometry(layoutId: LayoutId, frameId: FrameId): FrameGeom
   }
 
   const innerW = width - padX * 2;
-  const slotW = Math.round((innerW - gap * (layout.cols - 1)) / layout.cols);
-  const slotH = Math.round(slotW / layout.aspectRatio);
-
   const slotRects: SlotRect[] = [];
-  for (let r = 0; r < layout.rows; r++) {
-    for (let c = 0; c < layout.cols; c++) {
-      slotRects.push({
-        x: padX + c * (slotW + gap),
-        y: padTop + r * (slotH + gap),
-        w: slotW,
-        h: slotH,
-      });
+  let contentBottom = padTop;
+
+  if (layoutId === "bento-3") {
+    // 1 wide hero slot on top + 2 side-by-side slots below
+    const heroW = innerW;
+    const heroH = Math.round(heroW * 0.62);
+    const subW = Math.round((innerW - gap) / 2);
+    const subH = Math.round(subW * 0.85);
+    slotRects.push({ x: padX, y: padTop, w: heroW, h: heroH });
+    slotRects.push({ x: padX, y: padTop + heroH + gap, w: subW, h: subH });
+    slotRects.push({ x: padX + subW + gap, y: padTop + heroH + gap, w: subW, h: subH });
+    contentBottom = padTop + heroH + gap + subH;
+  } else {
+    const slotW = Math.round((innerW - gap * (layout.cols - 1)) / layout.cols);
+    const slotH = Math.round(slotW / layout.aspectRatio);
+
+    for (let r = 0; r < layout.rows; r++) {
+      for (let c = 0; c < layout.cols; c++) {
+        slotRects.push({
+          x: padX + c * (slotW + gap),
+          y: padTop + r * (slotH + gap),
+          w: slotW,
+          h: slotH,
+        });
+      }
     }
+    contentBottom = padTop + layout.rows * slotH + (layout.rows - 1) * gap;
   }
 
-  const contentBottom = padTop + layout.rows * slotH + (layout.rows - 1) * gap;
   const height = contentBottom + padBottom;
 
   return {
@@ -399,6 +510,138 @@ export function drawFrameBackground(
         ctx.lineTo(w, y + 0.5);
       }
       ctx.stroke();
+      break;
+    }
+    case "f1-paddock": {
+      ctx.fillStyle = "#0E0E12";
+      ctx.fillRect(0, 0, w, h);
+      // Subtle carbon diagonal weave
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      ctx.lineWidth = 2;
+      for (let i = -h; i < w + h; i += 24) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + h, h);
+        ctx.stroke();
+      }
+      // Top & bottom checkered flag strip (16px height)
+      const sq = 18;
+      for (let x = 0; x < w; x += sq) {
+        const colIdx = Math.floor(x / sq);
+        ctx.fillStyle = colIdx % 2 === 0 ? "#FAFAFA" : "#18181B";
+        ctx.fillRect(x, 0, sq, sq);
+        ctx.fillRect(x, h - sq, sq, sq);
+        ctx.fillStyle = colIdx % 2 === 0 ? "#18181B" : "#FAFAFA";
+        ctx.fillRect(x, sq, sq, sq);
+        ctx.fillRect(x, h - sq * 2, sq, sq);
+      }
+      // F1 signature red accent bar
+      ctx.fillStyle = "#E10600";
+      ctx.fillRect(0, sq * 2, w, 6);
+      ctx.fillRect(0, h - sq * 2 - 6, w, 6);
+      break;
+    }
+    case "driver-license": {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#EFF6FF");
+      grad.addColorStop(0.55, "#E0F2FE");
+      grad.addColorStop(1, "#FCE7F3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Subtle holographic security waves
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.12)";
+      ctx.lineWidth = 1.5;
+      for (let y = 140; y < h - 100; y += 26) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 24) {
+          const wy = y + Math.sin(x * 0.025 + y) * 6;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+      // ID header navy band
+      ctx.fillStyle = "#1E3A8A";
+      ctx.fillRect(0, 0, w, 96);
+      ctx.fillStyle = "#F59E0B";
+      ctx.fillRect(0, 96, w, 6);
+      break;
+    }
+    case "coquette-ribbon": {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#FFF1F5");
+      grad.addColorStop(1, "#FCE7F3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Soft polka dots
+      ctx.fillStyle = "rgba(244, 114, 182, 0.14)";
+      for (let y = 36; y < h; y += 52) {
+        for (let x = (y % 104 === 36 ? 28 : 54); x < w; x += 52) {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Dainty dashed inner border
+      ctx.save();
+      ctx.strokeStyle = "#F472B6";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 8]);
+      roundedRectPath(ctx, 20, 20, w - 40, h - 40, 24);
+      ctx.stroke();
+      ctx.restore();
+      break;
+    }
+    case "pixel-arcade": {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#F5F3FF");
+      grad.addColorStop(0.5, "#EDE9FE");
+      grad.addColorStop(1, "#FCE7F3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Retro Y2K window border
+      ctx.strokeStyle = "#4C1D95";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      // Top window title bar
+      ctx.fillStyle = "#7C3AED";
+      ctx.fillRect(14, 14, w - 28, 62);
+      break;
+    }
+    case "matcha-cloud": {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#F2F7F0");
+      grad.addColorStop(0.55, "#E4F1E0");
+      grad.addColorStop(1, "#FEFCE8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Dreamy soft cream clouds
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      const clouds = [
+        [w * 0.18, 52, 46],
+        [w * 0.25, 48, 34],
+        [w * 0.82, h - 56, 52],
+        [w * 0.74, h - 52, 36],
+      ];
+      for (const [cx, cy, r] of clouds) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case "cherry-soda": {
+      ctx.fillStyle = "#FFF5F7";
+      ctx.fillRect(0, 0, w, h);
+      // Pastel pink gingham plaid
+      const cell = 36;
+      ctx.fillStyle = "rgba(251, 113, 133, 0.11)";
+      for (let x = 0; x < w; x += cell * 2) {
+        ctx.fillRect(x, 0, cell, h);
+      }
+      for (let y = 0; y < h; y += cell * 2) {
+        ctx.fillRect(0, y, w, cell);
+      }
       break;
     }
   }
@@ -700,6 +943,258 @@ export function drawFrameForeground(
       if (showDate) {
         ctx.textAlign = "right";
         ctx.fillText(dateStr, w - padX, footerTop + padBottom * 0.68);
+      }
+      break;
+    }
+
+    case "f1-paddock": {
+      // Red racing header telemetry
+      ctx.fillStyle = "#E10600";
+      ctx.font = `900 18px "Poppins", sans-serif`;
+      ctx.textAlign = "left";
+      ctx.fillText("PADDOCK PASS  //  BOX BOX", padX, 88);
+
+      ctx.fillStyle = "#FAFAFA";
+      ctx.textAlign = "right";
+      ctx.font = `800 16px "Poppins", sans-serif`;
+      ctx.fillText("P1  •  01:12.408", w - padX, 88);
+
+      // Sector badges on each slot
+      slotRects.forEach((s, idx) => {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 2;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 4);
+        ctx.stroke();
+
+        ctx.fillStyle = "#E10600";
+        ctx.fillRect(s.x + 12, s.y + 12, 54, 28);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `800 14px "Poppins", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(`S0${idx + 1}`, s.x + 39, s.y + 27);
+      });
+
+      const maxW = w - padX * 2;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 38, 20, 900);
+      ctx.fillStyle = "#FAFAFA";
+      ctx.textAlign = "left";
+      ctx.font = `900 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, padX, footerTop + padBottom * 0.34);
+
+      ctx.fillStyle = "#A1A1AA";
+      ctx.font = `600 14px "Poppins", sans-serif`;
+      ctx.fillText(showDate ? `GRAND PRIX ARCHIVE  •  ${dateStr}` : "GRAND PRIX ARCHIVE", padX, footerTop + padBottom * 0.6);
+      break;
+    }
+
+    case "driver-license": {
+      // Header inside navy band
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.font = `900 26px "Poppins", sans-serif`;
+      ctx.fillText("PHOTOBOOTH LICENSE", padX, 44);
+
+      ctx.fillStyle = "#93C5FD";
+      ctx.font = `700 13px "Poppins", sans-serif`;
+      ctx.fillText("CLASS: ICONIC  •  NO. ID-2026-ISAA", padX, 72);
+
+      // Slot borders
+      for (const s of slotRects) {
+        ctx.strokeStyle = "#1E3A8A";
+        ctx.lineWidth = 3;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 10);
+        ctx.stroke();
+      }
+
+      // Footer ID info + faux barcode
+      const maxW = (w - padX * 2) * 0.62;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 32, 18, 900);
+      ctx.fillStyle = "#1E3A8A";
+      ctx.textAlign = "left";
+      ctx.font = `900 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, padX, footerTop + 48);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = `600 13px "Poppins", sans-serif`;
+      ctx.fillText(showDate ? `ISSUED: ${dateStr}  •  VALID FOREVER` : "VALID FOREVER", padX, footerTop + 82);
+
+      // Faux barcode on right
+      const bcX = w - padX - 180;
+      const bcY = footerTop + 28;
+      ctx.fillStyle = "#0F172A";
+      for (let i = 0; i < 36; i++) {
+        const bw = i % 3 === 0 ? 4 : 2;
+        if (i % 5 !== 0) ctx.fillRect(bcX + i * 5, bcY, bw, 46);
+      }
+
+      // MRZ strip at very bottom
+      ctx.fillStyle = "#334155";
+      ctx.font = `600 12px "Poppins", sans-serif`;
+      ctx.fillText("ID<TPHOTOBOOTH<<ISAA<<<<<<<<<<<<<<<<<<<<<<<<2026<<", padX, h - 34);
+      break;
+    }
+
+    case "coquette-ribbon": {
+      // Cute ribbon bow at top center
+      const drawBow = (bx: number, by: number, scale = 1) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#F472B6";
+        // Left & right loops
+        ctx.beginPath();
+        ctx.ellipse(-16, 0, 16, 10, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(16, 0, 16, 10, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        // Tails
+        ctx.beginPath();
+        ctx.moveTo(-4, 4);
+        ctx.lineTo(-14, 24);
+        ctx.lineTo(-4, 20);
+        ctx.closePath();
+        ctx.moveTo(4, 4);
+        ctx.lineTo(14, 24);
+        ctx.lineTo(4, 20);
+        ctx.closePath();
+        ctx.fill();
+        // Center knot
+        ctx.fillStyle = "#EC4899";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawBow(w / 2, 46, 1.15);
+
+      ctx.strokeStyle = "#F9A8D4";
+      ctx.lineWidth = 4;
+      for (const s of slotRects) {
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 20);
+        ctx.stroke();
+      }
+
+      const maxW = w - padX * 2 - 40;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 36, 18, 800);
+      ctx.fillStyle = "#9D174D";
+      ctx.textAlign = "center";
+      ctx.font = `800 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, w / 2, footerTop + (showDate ? padBottom * 0.42 : padBottom * 0.5));
+
+      if (showDate) {
+        ctx.fillStyle = "#DB2777";
+        ctx.font = `600 14px "Poppins", sans-serif`;
+        ctx.fillText(`♡  ${dateStr}  ♡`, w / 2, footerTop + padBottom * 0.72);
+      }
+      break;
+    }
+
+    case "pixel-arcade": {
+      // Window bar text & pixel buttons
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.font = `800 18px "Poppins", sans-serif`;
+      ctx.fillText("PHOTO_STUDIO.EXE", 34, 45);
+
+      // Cute pixel squares on top right
+      const btns = ["#F472B6", "#FBBF24", "#34D399"];
+      btns.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(w - 114 + i * 28, 34, 20, 20);
+      });
+
+      for (const s of slotRects) {
+        ctx.strokeStyle = "#7C3AED";
+        ctx.lineWidth = 4;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 6);
+        ctx.stroke();
+      }
+
+      const maxW = w - padX * 2 - 80;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 34, 18, 900);
+      ctx.fillStyle = "#4C1D95";
+      ctx.textAlign = "center";
+      ctx.font = `900 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, w / 2, footerTop + (showDate ? padBottom * 0.38 : padBottom * 0.46));
+
+      drawFourPointSparkle(ctx, padX + 18, footerTop + padBottom * 0.38, 12, 4, "#EC4899");
+      drawFourPointSparkle(ctx, w - padX - 18, footerTop + padBottom * 0.38, 12, 4, "#7C3AED");
+
+      if (showDate) {
+        ctx.fillStyle = "#6D28D9";
+        ctx.font = `700 14px "Poppins", sans-serif`;
+        ctx.fillText(`LVL 99  •  ${dateStr}`, w / 2, footerTop + padBottom * 0.68);
+      }
+      break;
+    }
+
+    case "matcha-cloud": {
+      for (const s of slotRects) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 5;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 22);
+        ctx.stroke();
+      }
+
+      const maxW = w - padX * 2 - 48;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 36, 18, 800);
+      ctx.fillStyle = "#14532D";
+      ctx.textAlign = "center";
+      ctx.font = `800 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, w / 2, footerTop + (showDate ? padBottom * 0.4 : padBottom * 0.48));
+
+      drawFourPointSparkle(ctx, padX + 20, footerTop + padBottom * 0.4, 11, 3.5, "#65A30D");
+      drawFourPointSparkle(ctx, w - padX - 20, footerTop + padBottom * 0.4, 11, 3.5, "#65A30D");
+
+      if (showDate) {
+        ctx.fillStyle = "#3F6212";
+        ctx.font = `600 14px "Poppins", sans-serif`;
+        ctx.fillText(`MATCHA CLUB  •  ${dateStr}`, w / 2, footerTop + padBottom * 0.7);
+      }
+      break;
+    }
+
+    case "cherry-soda": {
+      // White glossy sticker border around slots
+      for (const s of slotRects) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 6;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 16);
+        ctx.stroke();
+        ctx.strokeStyle = "#FB7185";
+        ctx.lineWidth = 2;
+        roundedRectPath(ctx, s.x, s.y, s.w, s.h, 16);
+        ctx.stroke();
+      }
+
+      // Cute vector cherry at top center
+      ctx.save();
+      ctx.strokeStyle = "#15803D";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 24);
+      ctx.quadraticCurveTo(w / 2 - 14, 38, w / 2 - 12, 52);
+      ctx.moveTo(w / 2, 24);
+      ctx.quadraticCurveTo(w / 2 + 14, 38, w / 2 + 12, 52);
+      ctx.stroke();
+      ctx.fillStyle = "#E11D48";
+      ctx.beginPath();
+      ctx.arc(w / 2 - 12, 54, 9, 0, Math.PI * 2);
+      ctx.arc(w / 2 + 12, 54, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const maxW = w - padX * 2;
+      const fontSize = fitTitleFontSize(ctx, cleanTitle, maxW, 36, 18, 900);
+      ctx.fillStyle = "#BE123C";
+      ctx.textAlign = "center";
+      ctx.font = `900 ${fontSize}px "Poppins", sans-serif`;
+      ctx.fillText(cleanTitle, w / 2, footerTop + (showDate ? padBottom * 0.42 : padBottom * 0.5));
+
+      if (showDate) {
+        ctx.fillStyle = "#E11D48";
+        ctx.font = `600 14px "Poppins", sans-serif`;
+        ctx.fillText(`CHERRY POP  •  ${dateStr}`, w / 2, footerTop + padBottom * 0.72);
       }
       break;
     }

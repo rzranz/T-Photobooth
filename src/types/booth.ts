@@ -1,4 +1,11 @@
-export type LayoutId = "strip-4" | "grid-2x2" | "duo-2" | "polaroid-1";
+export type LayoutId =
+  | "strip-4"
+  | "grid-2x2"
+  | "duo-2"
+  | "polaroid-1"
+  | "strip-3"
+  | "grid-3x2"
+  | "bento-3";
 
 export type FilterId = "original" | "noir" | "warm-film" | "soft-matte" | "cool-studio";
 
@@ -12,13 +19,19 @@ export type FrameId =
   | "wedding-ivory"
   | "graduation-bold"
   | "y2k-chrome"
-  | "architect-grid";
+  | "architect-grid"
+  | "f1-paddock"
+  | "driver-license"
+  | "coquette-ribbon"
+  | "pixel-arcade"
+  | "matcha-cloud"
+  | "cherry-soda";
 
-export type StageId = "setup" | "capture" | "styling" | "print";
+export type StageId = "landing" | "setup" | "capture" | "styling" | "print";
 
 export type SourceMode = "camera" | "upload";
 
-export type FrameCategory = "minimal" | "analog" | "editorial" | "event";
+export type FrameCategory = "minimal" | "analog" | "editorial" | "event" | "trend" | "genz";
 
 export interface SlotRect {
   x: number;
