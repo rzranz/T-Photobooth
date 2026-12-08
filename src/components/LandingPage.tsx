@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Camera, Palette, Upload } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, ChevronLeft, ChevronRight, Palette, Upload } from "lucide-react";
 import { LAYOUT_SLOT_COUNTS, useBoothStore } from "../store/useBoothStore";
 import { renderPhotoStrip } from "../lib/stripRenderer";
 import { COQUETTE_THEMES, generateThemeFromPrompt } from "../lib/themeGenerator";
@@ -13,9 +13,29 @@ interface TemplateCardSpec {
   frameId: FrameId;
   titleText: string;
   customTheme?: CustomThemeSpec;
+  sampleImageUrl?: string;
 }
 
 const TEMPLATE_SHOWCASE: TemplateCardSpec[] = [
+  {
+    id: "coquette-knit-real",
+    name: "Knit & Bow",
+    subtitle: "Cable Knit Lace, Coquette",
+    layout: "strip-4",
+    frameId: "custom-auto",
+    titleText: "TPHOTOBOOTH",
+    customTheme: COQUETTE_THEMES[3].theme,
+    sampleImageUrl: "/images/sample-coquette-strip.jpg",
+  },
+  {
+    id: "f1-real",
+    name: "F1 Paddock Pass",
+    subtitle: "Racing Telemetry",
+    layout: "strip-4",
+    frameId: "f1-paddock",
+    titleText: "TPHOTOBOOTH",
+    sampleImageUrl: "/images/sample-f1-strip.jpg",
+  },
   {
     id: "coquette-hibiscus",
     name: "Hibiscus Wine",
@@ -44,15 +64,6 @@ const TEMPLATE_SHOWCASE: TemplateCardSpec[] = [
     customTheme: COQUETTE_THEMES[2].theme,
   },
   {
-    id: "coquette-knit",
-    name: "Knit & Bow",
-    subtitle: "Cable Knit Lace, Coquette",
-    layout: "bento-3",
-    frameId: "custom-auto",
-    titleText: "TPHOTOBOOTH",
-    customTheme: COQUETTE_THEMES[3].theme,
-  },
-  {
     id: "coquette-espresso",
     name: "Espresso Lace",
     subtitle: "Polka & Lace, Coquette",
@@ -78,14 +89,6 @@ const TEMPLATE_SHOWCASE: TemplateCardSpec[] = [
     frameId: "custom-auto",
     titleText: "TPHOTOBOOTH",
     customTheme: COQUETTE_THEMES[6].theme,
-  },
-  {
-    id: "f1-4",
-    name: "F1 Paddock Pass",
-    subtitle: "Racing Telemetry",
-    layout: "strip-4",
-    frameId: "f1-paddock",
-    titleText: "TPHOTOBOOTH",
   },
   {
     id: "license-2x2",
@@ -145,10 +148,11 @@ function CoquetteBowSvg({ className = "w-7 h-5" }: { className?: string }) {
   );
 }
 
-function TemplateCanvasThumb({ spec }: { spec: TemplateCardSpec }) {
+function TemplatePreviewMedia({ spec }: { spec: TemplateCardSpec }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    if (spec.sampleImageUrl) return;
     let cancelled = false;
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -172,10 +176,22 @@ function TemplateCanvasThumb({ spec }: { spec: TemplateCardSpec }) {
     };
   }, [spec]);
 
+  if (spec.sampleImageUrl) {
+    return (
+      <img
+        src={spec.sampleImageUrl}
+        alt={`Contoh hasil cetakan ${spec.name}`}
+        width={220}
+        height={320}
+        className="h-52 sm:h-56 w-auto max-w-full rounded-md shadow-sm object-contain pointer-events-none select-none"
+      />
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}
-      className="h-44 sm:h-48 w-auto max-w-full rounded-md shadow-sm object-contain"
+      className="h-52 sm:h-56 w-auto max-w-full rounded-md shadow-sm object-contain pointer-events-none"
     />
   );
 }
@@ -197,6 +213,52 @@ export function LandingPage() {
   const [promptInput, setPromptInput] = useState("");
   const [selectedLayout, setSelectedLayout] = useState<LayoutId>("strip-4");
 
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rafRef = useRef<number | null>(null);
+
+  const updateCarousel3D = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const trackRect = track.getBoundingClientRect();
+    const centerX = trackRect.left + trackRect.width / 2;
+
+    cardRefs.current.forEach((card) => {
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const cardCenter = rect.left + rect.width / 2;
+      const norm = (cardCenter - centerX) / Math.max(rect.width, 220);
+      const clamped = Math.max(-1.8, Math.min(1.8, norm));
+      const rotateY = Math.max(-30, Math.min(30, clamped * -20));
+      const scale = Math.max(0.84, 1 - Math.abs(clamped) * 0.11);
+      const translateZ = -Math.abs(clamped) * 44;
+      const opacity = Math.max(0.62, 1 - Math.abs(clamped) * 0.2);
+
+      card.style.transform = `perspective(1100px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+      card.style.opacity = String(opacity);
+    });
+  }, []);
+
+  useEffect(() => {
+    updateCarousel3D();
+    window.addEventListener("resize", updateCarousel3D);
+    return () => {
+      window.removeEventListener("resize", updateCarousel3D);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [updateCarousel3D]);
+
+  const handleTrackScroll = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(updateCarousel3D);
+  };
+
+  const scrollCarouselBy = (dir: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: dir * 270, behavior: "smooth" });
+  };
+
   const handleStart = (mode: "camera" | "upload") => {
     setSourceMode(mode);
     setStage("setup");
@@ -211,46 +273,47 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-[#FDF5F7] text-[#4A121F]">
+    <div className="min-h-dvh w-full overflow-x-hidden bg-gradient-to-b from-[#FFFFFF] via-[#FFF4F8] to-[#FCE7EE] text-[#4A121F]">
       {/* Scalloped Coquette Lace Top Ribbon */}
       <div
         aria-hidden="true"
-        className="h-3 w-full"
+        className="h-3.5 w-full bg-[#FBCFE8]/40"
         style={{
           backgroundImage:
             "radial-gradient(circle at 12px 0px, #FFFFFF 10px, transparent 11px)",
-          backgroundSize: "24px 12px",
+          backgroundSize: "24px 14px",
         }}
       />
 
-      {/* Clean Studio Header */}
-      <header className="max-w-6xl w-full mx-auto px-5 sm:px-8 pt-6 pb-2 flex items-center justify-between border-b border-rose-200/70">
-        <div className="flex items-center gap-2.5 pb-3">
+      {/* Clean Editorial Header */}
+      <header className="max-w-6xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between border-b border-rose-200/70">
+        <div className="flex items-center gap-2.5">
           <CoquetteBowSvg className="w-6 h-4" />
-          <span className="text-sm font-extrabold tracking-tight text-[#4A121F]">
+          <span className="text-sm sm:text-base font-black tracking-tight text-[#4A121F]">
             TPhotobooth
           </span>
         </div>
 
-        <span className="text-xs font-medium text-[#7F4352] pb-3">
-          Diproses langsung di browser, tanpa watermark
+        <span className="text-[11px] sm:text-xs font-medium text-[#7F4352]">
+          Proses di browser, tanpa watermark
         </span>
       </header>
 
-      {/* Hero Section */}
       <main>
-        <section className="max-w-6xl w-full mx-auto px-5 sm:px-8 pt-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 flex flex-col items-start gap-5">
-            <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.03em] leading-[1.12] text-[#4A121F]">
+        {/* Asymmetric White Semi-Pink Coquette Hero */}
+        <section className="max-w-6xl w-full mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Greeting, CTAs, and Custom Theme Generator */}
+          <div className="lg:col-span-6 flex flex-col items-start gap-5 order-2 lg:order-1">
+            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-black tracking-[-0.03em] leading-[1.12] text-[#4A121F]">
               Hai ini Photobooth buatann Isaa, selamat mencoba yaa
             </h1>
 
-            <p className="text-sm sm:text-base font-normal text-[#6E3444] max-w-xl leading-relaxed">
-              Pilih koleksi tema Coquette, F1, atau ID License yang sudah tersedia, atau ketik
-              tema sendiri agar sistem membuatkan desain strip sesuai layout pilihanmu.
+            <p className="text-sm sm:text-base text-[#6E3444] max-w-lg leading-relaxed">
+              Pilih template Coquette, F1, atau ID License di bawah, atur posisi foto dan
+              ukurannya sesuka hati, lalu cetak 3D langsung dari browser.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => handleStart("camera")}
@@ -269,33 +332,20 @@ export function LandingPage() {
                 <span>Unggah dari Galeri</span>
               </button>
             </div>
-          </div>
 
-          {/* Custom Theme Form */}
-          <div className="lg:col-span-5">
+            {/* Compact Custom Theme Auto-Generator */}
             <form
               onSubmit={handleGenerateAndUse}
-              className="relative rounded-2xl bg-white border-2 border-dashed border-rose-300 p-5 sm:p-6 shadow-sm flex flex-col gap-4"
+              className="w-full rounded-2xl bg-white border border-rose-200 p-4 sm:p-5 shadow-xs flex flex-col gap-3 mt-1"
             >
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#FDF5F7] px-2 rounded-md">
-                <CoquetteBowSvg className="w-8 h-5" />
+              <div className="flex items-center gap-2">
+                <Palette className="h-4 w-4 text-[#9D174D]" aria-hidden="true" />
+                <h2 className="text-xs sm:text-sm font-extrabold text-[#4A121F]">
+                  Buat Tema Strip Sendiri
+                </h2>
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
-                <div className="h-9 w-9 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center">
-                  <Palette className="h-4 w-4 text-[#9D174D]" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-extrabold text-[#4A121F]">
-                    Buat Tema Strip Sendiri
-                  </h2>
-                  <p className="text-xs text-[#7F4352]">
-                    Ketik nama tema dan pilih format strip
-                  </p>
-                </div>
-              </div>
-
-              <div>
+              <div className="flex flex-col sm:flex-row gap-2">
                 <label htmlFor="landing-theme-prompt" className="sr-only">
                   Nama tema strip
                 </label>
@@ -304,9 +354,15 @@ export function LandingPage() {
                   type="text"
                   value={promptInput}
                   onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="Contoh: Coquette Pink, Wanted, Sunset"
-                  className="w-full rounded-lg bg-[#FFF9FA] border border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] px-3.5 py-2.5 text-sm text-[#4A121F] placeholder:text-rose-400"
+                  placeholder="Ketik tema (Coquette, Wanted, Sunset...)"
+                  className="flex-1 min-w-0 rounded-lg bg-[#FFF8FA] border border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] px-3.5 py-2.5 text-sm text-[#4A121F] placeholder:text-rose-400"
                 />
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-lg bg-[#4A121F] hover:bg-[#350B15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] text-white px-4 py-2.5 min-h-[44px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  Generate
+                </button>
               </div>
 
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilih layout cepat">
@@ -315,7 +371,7 @@ export function LandingPage() {
                     key={l.id}
                     type="button"
                     onClick={() => setSelectedLayout(l.id)}
-                    className={`rounded-md px-3 py-1.5 min-h-[36px] text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] ${
+                    className={`rounded-md px-2.5 py-1 min-h-[32px] text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] ${
                       selectedLayout === l.id
                         ? "bg-[#9D174D] text-white"
                         : "bg-rose-50 text-[#7F1D3A] hover:bg-rose-100"
@@ -325,53 +381,119 @@ export function LandingPage() {
                   </button>
                 ))}
               </div>
-
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center rounded-xl bg-[#4A121F] hover:bg-[#350B15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] focus-visible:ring-offset-2 text-white px-5 py-3 min-h-[44px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                Generate &amp; Pakai Tema
-              </button>
             </form>
+          </div>
+
+          {/* Right Column: Isaa Cameo Portrait + Real Sample Photo Strips */}
+          <div className="lg:col-span-6 flex items-center justify-center order-1 lg:order-2">
+            <div className="relative w-full max-w-[440px] flex items-center justify-center py-4">
+              {/* Left Sample Strip (Coquette Knit & Bow) */}
+              <div className="hidden sm:block absolute left-0 md:left-2 top-8 w-24 md:w-28 rounded-lg bg-white p-1.5 border border-rose-200 shadow-md -rotate-8 z-0">
+                <img
+                  src="/images/sample-coquette-strip.jpg"
+                  alt="Contoh hasil cetakan strip Coquette"
+                  width={120}
+                  height={360}
+                  className="w-full h-auto rounded object-cover"
+                />
+              </div>
+
+              {/* Center Coquette Cameo Frame with Isaa Avatar */}
+              <div className="relative z-10 w-56 sm:w-64 rounded-t-full rounded-b-3xl bg-white border-2 border-dashed border-rose-300 p-3 pb-4 shadow-md flex flex-col items-center">
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-white px-2 rounded-md">
+                  <CoquetteBowSvg className="w-9 h-6" />
+                </div>
+                <div className="w-full aspect-square rounded-t-full rounded-b-2xl bg-[#FFF5F8] overflow-hidden flex items-end justify-center border border-rose-100">
+                  <img
+                    src="/images/isaa-avatar.jpg"
+                    alt="Ilustrasi Isaa pemilik TPhotobooth"
+                    width={480}
+                    height={480}
+                    fetchPriority="high"
+                    className="w-full h-full object-cover object-top mix-blend-multiply"
+                  />
+                </div>
+                <p className="mt-3 text-xs font-extrabold tracking-widest uppercase text-[#9D174D]">
+                  Isaa Studio
+                </p>
+              </div>
+
+              {/* Right Sample Strip (F1 Paddock) */}
+              <div className="hidden sm:block absolute right-0 md:right-2 bottom-4 w-24 md:w-28 rounded-lg bg-white p-1.5 border border-rose-200 shadow-md rotate-8 z-0">
+                <img
+                  src="/images/sample-f1-strip.jpg"
+                  alt="Contoh hasil cetakan strip F1 Paddock"
+                  width={120}
+                  height={360}
+                  className="w-full h-auto rounded object-cover"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Template Gallery Section */}
-        <section className="max-w-6xl w-full mx-auto px-5 sm:px-8 pb-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        {/* 3D Horizontal Scroll Template Gallery */}
+        <section className="w-full pt-4 pb-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 flex items-end justify-between gap-4 mb-6">
             <div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#4A121F]">
-                Koleksi Template Coquette &amp; Pilihan
+                Pilih Template Cetakan
               </h2>
               <p className="text-xs sm:text-sm text-[#7F4352]">
-                Ukuran dan proporsi cetakan menyesuaikan layout photo strip
+                Geser ke samping untuk melihat pratinjau 3D setiap template
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#7F1D3A]">
-              {TEMPLATE_SHOWCASE.length} template tersedia
-            </span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollCarouselBy(-1)}
+                aria-label="Geser template ke kiri"
+                className="h-10 w-10 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 flex items-center justify-center text-[#4A121F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarouselBy(1)}
+                aria-label="Geser template ke kanan"
+                className="h-10 w-10 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 flex items-center justify-center text-[#4A121F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {TEMPLATE_SHOWCASE.map((tpl) => {
+          {/* 3D Coverflow Scroll Track */}
+          <div
+            ref={trackRef}
+            onScroll={handleTrackScroll}
+            className="flex items-stretch gap-5 sm:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar py-6 px-6 sm:px-[max(2rem,calc(50%-140px))]"
+            style={{ perspective: "1200px" }}
+          >
+            {TEMPLATE_SHOWCASE.map((tpl, idx) => {
               const slotCount = LAYOUT_SLOT_COUNTS[tpl.layout];
               return (
                 <div
                   key={tpl.id}
-                  className="rounded-xl bg-white border border-rose-200 p-3 flex flex-col justify-between gap-3"
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  className="snap-center shrink-0 w-[236px] sm:w-[260px] rounded-2xl bg-white border border-rose-200 p-3.5 shadow-sm flex flex-col justify-between gap-3 transition-[box-shadow] duration-200 hover:shadow-md will-change-transform"
+                  style={{ transformStyle: "preserve-3d" }}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#7F4352]">
-                    <span>Gratis</span>
+                    <span>{tpl.sampleImageUrl ? "Contoh Nyata" : "Template"}</span>
                     <span>{slotCount} foto</span>
                   </div>
 
-                  <div className="rounded-lg bg-[#FDF2F5] border border-dashed border-rose-200 py-3 px-2 flex items-center justify-center min-h-[195px]">
-                    <TemplateCanvasThumb spec={tpl} />
+                  <div className="rounded-xl bg-[#FDF2F5] border border-dashed border-rose-200 py-3 px-2 flex items-center justify-center min-h-[228px]">
+                    <TemplatePreviewMedia spec={tpl} />
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2.5">
                     <div>
-                      <h3 className="text-xs sm:text-sm font-bold text-[#4A121F] truncate">
+                      <h3 className="text-sm font-extrabold text-[#4A121F] truncate">
                         {tpl.name}
                       </h3>
                       <p className="text-[11px] text-[#7F4352] truncate">{tpl.subtitle}</p>
@@ -388,7 +510,7 @@ export function LandingPage() {
                           tpl.customTheme ?? null
                         );
                       }}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#9D174D] hover:bg-[#831843] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A121F] text-white py-2.5 px-3 min-h-[40px] text-xs font-bold transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#9D174D] hover:bg-[#831843] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A121F] text-white py-2.5 px-3 min-h-[42px] text-xs font-bold transition-colors cursor-pointer"
                     >
                       <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Pakai Template</span>
@@ -402,7 +524,7 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="max-w-6xl w-full mx-auto px-5 sm:px-8 py-6 border-t border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7F4352]">
+      <footer className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 border-t border-rose-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7F4352]">
         <span>TPhotobooth oleh Isaa</span>
         <span>Proses 100% di browser tanpa unggah ke server</span>
       </footer>
