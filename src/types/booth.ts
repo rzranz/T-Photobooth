@@ -1,0 +1,75 @@
+export type LayoutId = "strip-4" | "grid-2x2" | "duo-2" | "polaroid-1";
+
+export type FilterId = "original" | "noir" | "warm-film" | "soft-matte" | "cool-studio";
+
+export type FrameId =
+  | "studio-obsidian"
+  | "alabaster-minimal"
+  | "film-35mm"
+  | "editorial-poster"
+  | "brutalist-butter"
+  | "pastel-aura"
+  | "wedding-ivory"
+  | "graduation-bold"
+  | "y2k-chrome"
+  | "architect-grid";
+
+export type StageId = "setup" | "capture" | "styling" | "print";
+
+export type SourceMode = "camera" | "upload";
+
+export type FrameCategory = "minimal" | "analog" | "editorial" | "event";
+
+export interface SlotRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface FrameGeometry {
+  width: number;
+  height: number;
+  padX: number;
+  padTop: number;
+  padBottom: number;
+  gap: number;
+  slotRects: SlotRect[];
+}
+
+export interface StripRenderOptions {
+  photos: (string | null)[];
+  layout: LayoutId;
+  frameId: FrameId;
+  filterId: FilterId;
+  titleText: string;
+  showDate: boolean;
+}
+
+export interface LayoutMeta {
+  id: LayoutId;
+  name: string;
+  subtitle: string;
+  slotCount: number;
+  cols: number;
+  rows: number;
+  aspectRatio: number; // width / height
+  canvasWidth: number;
+  gap: number;
+}
+
+export interface FilterMeta {
+  id: FilterId;
+  name: string;
+  cssPreview: string;
+  swatchColor: string;
+}
+
+export interface FrameMeta {
+  id: FrameId;
+  name: string;
+  category: FrameCategory;
+  swatch: string;
+  slotRadius: number;
+  isDark: boolean;
+}
