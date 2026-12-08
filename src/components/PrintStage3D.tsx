@@ -24,6 +24,8 @@ function getExportFilename(): string {
 export default function PrintStage3D() {
   const layout = useBoothStore((s) => s.layout);
   const photos = useBoothStore((s) => s.photos);
+  const photoTransforms = useBoothStore((s) => s.photoTransforms);
+  const slotCaptions = useBoothStore((s) => s.slotCaptions);
   const filterId = useBoothStore((s) => s.filterId);
   const frameId = useBoothStore((s) => s.frameId);
   const customTheme = useBoothStore((s) => s.customTheme);
@@ -68,6 +70,8 @@ export default function PrintStage3D() {
         titleText,
         showDate,
         customTheme,
+        photoTransforms,
+        slotCaptions,
       });
 
       if (cancelled) return;
@@ -318,7 +322,7 @@ export default function PrintStage3D() {
       }
       stripCanvasRef.current = null;
     };
-  }, [photos, layout, frameId, filterId, titleText, showDate, customTheme]);
+  }, [photos, layout, frameId, filterId, titleText, showDate, customTheme, photoTransforms, slotCaptions]);
 
   const handleDownload = useCallback(async () => {
     const canvas = stripCanvasRef.current;

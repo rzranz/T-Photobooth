@@ -143,10 +143,10 @@ export function LandingPage() {
 
   const handleGenerateAndUse = (e: React.FormEvent) => {
     e.preventDefault();
-    const prompt = promptInput.trim() || "Cute Pink Studio";
+    const prompt = promptInput.trim() || "TPHOTOBOOTH";
     const generated = generateThemeFromPrompt(prompt, 0);
     setSourceMode("camera");
-    applyTemplatePreset(selectedLayout, "custom-auto", prompt.toUpperCase(), generated);
+    applyTemplatePreset(selectedLayout, "custom-auto", "TPHOTOBOOTH", generated);
   };
 
   return (
