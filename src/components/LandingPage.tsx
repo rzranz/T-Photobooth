@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Palette, Upload } from "lucide-react";
+import { useCallback, useEffect, useRef } from "react";
+import { Camera, ChevronLeft, ChevronRight, Upload } from "lucide-react";
 import { LAYOUT_SLOT_COUNTS, useBoothStore } from "../store/useBoothStore";
 import { renderPhotoStrip } from "../lib/stripRenderer";
 import { COQUETTE_THEMES, generateThemeFromPrompt } from "../lib/themeGenerator";
@@ -196,22 +196,10 @@ function TemplatePreviewMedia({ spec }: { spec: TemplateCardSpec }) {
   );
 }
 
-const QUICK_LAYOUTS: { id: LayoutId; label: string }[] = [
-  { id: "strip-3", label: "3-Cut" },
-  { id: "strip-4", label: "4-Cut" },
-  { id: "grid-3x2", label: "6-Cut" },
-  { id: "grid-2x2", label: "2x2" },
-  { id: "bento-3", label: "Bento" },
-  { id: "polaroid-1", label: "Polaroid" },
-];
-
 export function LandingPage() {
   const setStage = useBoothStore((s) => s.setStage);
   const setSourceMode = useBoothStore((s) => s.setSourceMode);
   const applyTemplatePreset = useBoothStore((s) => s.applyTemplatePreset);
-
-  const [promptInput, setPromptInput] = useState("");
-  const [selectedLayout, setSelectedLayout] = useState<LayoutId>("strip-4");
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -262,14 +250,6 @@ export function LandingPage() {
   const handleStart = (mode: "camera" | "upload") => {
     setSourceMode(mode);
     setStage("setup");
-  };
-
-  const handleGenerateAndUse = (e: React.FormEvent) => {
-    e.preventDefault();
-    const prompt = promptInput.trim() || "TPHOTOBOOTH";
-    const generated = generateThemeFromPrompt(prompt, 0);
-    setSourceMode("camera");
-    applyTemplatePreset(selectedLayout, "custom-auto", "TPHOTOBOOTH", generated);
   };
 
   return (
@@ -332,56 +312,6 @@ export function LandingPage() {
                 <span>Unggah dari Galeri</span>
               </button>
             </div>
-
-            {/* Compact Custom Theme Auto-Generator */}
-            <form
-              onSubmit={handleGenerateAndUse}
-              className="w-full rounded-2xl bg-white border border-rose-200 p-4 sm:p-5 shadow-xs flex flex-col gap-3 mt-1"
-            >
-              <div className="flex items-center gap-2">
-                <Palette className="h-4 w-4 text-[#9D174D]" aria-hidden="true" />
-                <h2 className="text-xs sm:text-sm font-extrabold text-[#4A121F]">
-                  Buat Tema Strip Sendiri
-                </h2>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2">
-                <label htmlFor="landing-theme-prompt" className="sr-only">
-                  Nama tema strip
-                </label>
-                <input
-                  id="landing-theme-prompt"
-                  type="text"
-                  value={promptInput}
-                  onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="Ketik tema (Coquette, Wanted, Sunset...)"
-                  className="flex-1 min-w-0 rounded-lg bg-[#FFF8FA] border border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] px-3.5 py-2.5 text-sm text-[#4A121F] placeholder:text-rose-400"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-lg bg-[#4A121F] hover:bg-[#350B15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] text-white px-4 py-2.5 min-h-[44px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  Generate
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilih layout cepat">
-                {QUICK_LAYOUTS.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setSelectedLayout(l.id)}
-                    className={`rounded-md px-2.5 py-1 min-h-[32px] text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] ${
-                      selectedLayout === l.id
-                        ? "bg-[#9D174D] text-white"
-                        : "bg-rose-50 text-[#7F1D3A] hover:bg-rose-100"
-                    }`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
-            </form>
           </div>
 
           {/* Right Column: Isaa Cameo Portrait + Real Sample Photo Strips */}

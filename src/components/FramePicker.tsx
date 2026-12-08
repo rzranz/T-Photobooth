@@ -283,15 +283,15 @@ export function FramePicker() {
         </div>
 
         {/* Tab Content */}
-        <div className="flex-1 flex flex-col gap-4 overflow-y-auto max-h-[440px] pr-0.5">
+        <div className="flex-1 flex flex-col gap-5 overflow-y-auto max-h-[500px] pr-1">
           {activeTab === "style" && (
             <>
-              {/* Pixel Filters */}
+              {/* Pixel Filters - Full visible grid, no horizontal clipping */}
               <div>
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA] mb-2">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA] mb-2.5">
                   Filter Warna Piksel
                 </span>
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {FILTER_CATALOG.map((f) => {
                     const active = f.id === filterId;
                     return (
@@ -299,17 +299,17 @@ export function FramePicker() {
                         key={f.id}
                         type="button"
                         onClick={() => setFilterId(f.id)}
-                        className={`shrink-0 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 min-h-[40px] text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           active
                             ? "bg-white text-[#09090B] border-white font-semibold"
                             : "bg-[#0B0B0D] text-[#FAFAFA] border-white/10 hover:border-white/25"
                         }`}
                       >
                         <span
-                          className="h-3 w-3 rounded-full border border-black/20 shrink-0"
+                          className="h-3.5 w-3.5 rounded-full border border-black/20 shrink-0"
                           style={{ backgroundColor: f.swatchColor }}
                         />
-                        <span>{f.name}</span>
+                        <span className="truncate">{f.name}</span>
                       </button>
                     );
                   })}
@@ -464,21 +464,21 @@ export function FramePicker() {
                 )}
               </div>
 
-              {/* Procedural Frames */}
+              {/* Procedural Frames - Wrapping categories, single clean scroll */}
               <div>
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA] mb-2">
-                  16 Frame Prosedural
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA] mb-2.5">
+                  Pilih Frame &amp; Tema
                 </span>
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2">
+                <div className="flex flex-wrap items-center gap-1.5 pb-3">
                   {CATEGORIES.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => setCategory(c.id)}
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                         category === c.id
-                          ? "bg-white/15 text-white"
-                          : "text-[#A1A1AA] hover:text-white bg-[#0B0B0D]"
+                          ? "bg-white text-[#09090B]"
+                          : "text-[#A1A1AA] hover:text-white bg-[#0B0B0D] border border-white/10"
                       }`}
                     >
                       {c.label}
@@ -486,7 +486,7 @@ export function FramePicker() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 gap-2">
                   {(category === "all" || category === "coquette") &&
                     COQUETTE_THEMES.map((item) => {
                       const active =

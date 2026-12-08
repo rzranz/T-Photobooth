@@ -28,6 +28,7 @@ export function CameraStage() {
   const setPhotoAt = useBoothStore((s) => s.setPhotoAt);
   const clearPhotoAt = useBoothStore((s) => s.clearPhotoAt);
   const setActiveSlotIndex = useBoothStore((s) => s.setActiveSlotIndex);
+  const setFilterId = useBoothStore((s) => s.setFilterId);
   const setTimerSeconds = useBoothStore((s) => s.setTimerSeconds);
   const toggleMirror = useBoothStore((s) => s.toggleMirror);
   const toggleFacingMode = useBoothStore((s) => s.toggleFacingMode);
@@ -358,6 +359,34 @@ export function CameraStage() {
               className="hidden"
             />
           </div>
+        </div>
+
+        {/* Live 1-Tap Filter Bar */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#18181B] border border-white/10 px-3.5 py-2.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA] mr-1">
+            Filter:
+          </span>
+          {FILTER_CATALOG.map((f) => {
+            const active = f.id === filterId;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilterId(f.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  active
+                    ? "bg-white text-[#09090B] border-white font-semibold"
+                    : "bg-[#0B0B0D] text-[#FAFAFA] border-white/10 hover:border-white/25"
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-black/20 shrink-0"
+                  style={{ backgroundColor: f.swatchColor }}
+                />
+                <span>{f.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
