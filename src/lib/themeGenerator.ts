@@ -1,5 +1,6 @@
 import type { CustomThemeSpec, FrameGeometry, ThemeOrnament, ThemePattern } from "../types/booth";
 import { fitTitleFontSize, formatDateStamp, roundedRectPath } from "./frames";
+import { computeCoverCropRect } from "./stripRenderer";
 
 function hashString(str: string): number {
   let h = 2166136261;
@@ -225,21 +226,15 @@ export function drawCustomThemeBackground(
   const { width: w, height: h } = geom;
 
   if (bgImage) {
-    // Aspect-cover fill matching exact photo strip dimensions
-    const imgAspect = bgImage.naturalWidth / bgImage.naturalHeight;
-    const canvasAspect = w / h;
-    let sx = 0;
-    let sy = 0;
-    let sw = bgImage.naturalWidth;
-    let sh = bgImage.naturalHeight;
-
-    if (imgAspect > canvasAspect) {
-      sw = bgImage.naturalHeight * canvasAspect;
-      sx = (bgImage.naturalWidth - sw) / 2;
-    } else {
-      sh = bgImage.naturalWidth / canvasAspect;
-      sy = (bgImage.naturalHeight - sh) / 2;
-    }
+    const { sx, sy, sw, sh } = computeCoverCropRect(
+      bgImage.naturalWidth,
+      bgImage.naturalHeight,
+      w,
+      h,
+      theme.bgZoom ?? 1,
+      theme.bgOffsetX ?? 0,
+      theme.bgOffsetY ?? 0
+    );
     ctx.drawImage(bgImage, sx, sy, sw, sh, 0, 0, w, h);
     return;
   }

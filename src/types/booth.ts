@@ -31,6 +31,12 @@ export type FrameId =
 export type ThemePattern = "gradient" | "grid" | "dots" | "stripes" | "waves" | "poster";
 export type ThemeOrnament = "sparkles" | "hearts" | "stars" | "wanted-lines" | "tape" | "none";
 
+export interface PhotoTransform {
+  zoom: number; // 1.0 to 2.5
+  offsetX: number; // -1 to 1
+  offsetY: number; // -1 to 1
+}
+
 export interface CustomThemeSpec {
   prompt: string;
   name: string;
@@ -44,6 +50,9 @@ export interface CustomThemeSpec {
   badgeText: string;
   isDark: boolean;
   customBgDataUrl?: string | null;
+  bgZoom?: number; // 1.0 to 2.5
+  bgOffsetX?: number; // -1 to 1
+  bgOffsetY?: number; // -1 to 1
 }
 
 export type StageId = "landing" | "setup" | "capture" | "styling" | "print";
@@ -77,6 +86,8 @@ export interface StripRenderOptions {
   titleText: string;
   showDate: boolean;
   customTheme?: CustomThemeSpec | null;
+  photoTransforms?: PhotoTransform[];
+  slotCaptions?: string[];
 }
 
 export interface LayoutMeta {

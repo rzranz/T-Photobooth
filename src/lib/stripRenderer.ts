@@ -120,6 +120,42 @@ export function captureVideoFrame(
 }
 
 /**
+ * Computes source crop rectangle with aspect-cover + user pan/zoom.
+ */
+export function computeCoverCropRect(
+  imgW: number,
+  imgH: number,
+  targetW: number,
+  targetH: number,
+  zoom = 1,
+  offsetX = 0,
+  offsetY = 0
+): { sx: number; sy: number; sw: number; sh: number } {
+  const imgAspect = imgW / imgH;
+  const targetAspect = targetW / targetH;
+  let baseW = imgW;
+  let baseH = imgH;
+
+  if (imgAspect > targetAspect) {
+    baseW = imgH * targetAspect;
+  } else {
+    baseH = imgW / targetAspect;
+  }
+
+  const safeZoom = Math.min(2.5, Math.max(1, zoom));
+  const sw = baseW / safeZoom;
+  const sh = baseH / safeZoom;
+
+  const maxShiftX = Math.max(0, (imgW - sw) / 2);
+  const maxShiftY = Math.max(0, (imgH - sh) / 2);
+
+  const sx = Math.min(imgW - sw, Math.max(0, maxShiftX + offsetX * maxShiftX));
+  const sy = Math.min(imgH - sh, Math.max(0, maxShiftY + offsetY * maxShiftY));
+
+  return { sx, sy, sw, sh };
+}
+
+/**
  * Renders the complete photo strip onto `targetCanvas` with:
  * - Font guard (`document.fonts.ready`)
  * - Procedural frame background
@@ -182,21 +218,16 @@ export async function renderPhotoStrip(
     ctx.clip();
 
     if (img) {
-      // Aspect-cover center crop
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      const slotAspect = slot.w / slot.h;
-      let sx = 0;
-      let sy = 0;
-      let sw = img.naturalWidth;
-      let sh = img.naturalHeight;
-
-      if (imgAspect > slotAspect) {
-        sw = img.naturalHeight * slotAspect;
-        sx = (img.naturalWidth - sw) / 2;
-      } else {
-        sh = img.naturalWidth / slotAspect;
-        sy = (img.naturalHeight - sh) / 2;
-      }
+      const tr = options.photoTransforms?.[i];
+      const { sx, sy, sw, sh } = computeCoverCropRect(
+        img.naturalWidth,
+        img.naturalHeight,
+        slot.w,
+        slot.h,
+        tr?.zoom ?? 1,
+        tr?.offsetX ?? 0,
+        tr?.offsetY ?? 0
+      );
 
       ctx.drawImage(img, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h);
       ctx.restore();
@@ -204,6 +235,28 @@ export async function renderPhotoStrip(
       // Apply pixel-level filter on the slot region
       if (options.filterId !== "original") {
         applyPixelFilter(ctx, slot.x, slot.y, slot.w, slot.h, options.filterId);
+      }
+
+      // Per-slot custom caption if provided
+      const caption = options.slotCaptions?.[i]?.trim();
+      if (caption) {
+        ctx.save();
+        roundedRectPath(ctx, slot.x, slot.y, slot.w, slot.h, slotRadius);
+        ctx.clip();
+        ctx.font = `700 18px "Poppins", sans-serif`;
+        const textW = ctx.measureText(caption).width;
+        const pillW = Math.min(slot.w - 24, textW + 28);
+        const pillH = 34;
+        const pillX = slot.x + (slot.w - pillW) / 2;
+        const pillY = slot.y + slot.h - pillH - 14;
+        ctx.fillStyle = "rgba(9, 9, 11, 0.72)";
+        roundedRectPath(ctx, pillX, pillY, pillW, pillH, 999);
+        ctx.fill();
+        ctx.fillStyle = "#FAFAFA";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(caption, slot.x + slot.w / 2, pillY + pillH / 2 + 1, pillW - 16);
+        ctx.restore();
       }
     } else {
       // Empty slot placeholder

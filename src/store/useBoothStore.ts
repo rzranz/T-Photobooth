@@ -1,5 +1,23 @@
 import { create } from "zustand";
-import type { CustomThemeSpec, FilterId, FrameId, LayoutId, SourceMode, StageId } from "../types/booth";
+import type {
+  CustomThemeSpec,
+  FilterId,
+  FrameId,
+  LayoutId,
+  PhotoTransform,
+  SourceMode,
+  StageId,
+} from "../types/booth";
+
+export const DEFAULT_TRANSFORM: PhotoTransform = { zoom: 1, offsetX: 0, offsetY: 0 };
+
+function createDefaultTransforms(layout: LayoutId): PhotoTransform[] {
+  return Array.from({ length: LAYOUT_SLOT_COUNTS[layout] }, () => ({ ...DEFAULT_TRANSFORM }));
+}
+
+function createEmptyCaptions(layout: LayoutId): string[] {
+  return Array.from({ length: LAYOUT_SLOT_COUNTS[layout] }, () => "");
+}
 
 export const LAYOUT_SLOT_COUNTS: Record<LayoutId, number> = {
   "strip-4": 4,
@@ -16,6 +34,8 @@ interface BoothState {
   sourceMode: SourceMode;
   layout: LayoutId;
   photos: (string | null)[];
+  photoTransforms: PhotoTransform[];
+  slotCaptions: string[];
   activeSlotIndex: number;
   retakeSlotIndex: number | null;
   filterId: FilterId;
@@ -33,12 +53,17 @@ interface BoothState {
   setLayout: (layout: LayoutId) => void;
   setPhotoAt: (index: number, dataUrl: string) => void;
   clearPhotoAt: (index: number) => void;
+  swapPhotos: (fromIdx: number, toIdx: number) => void;
+  setPhotoTransform: (index: number, patch: Partial<PhotoTransform>) => void;
+  resetPhotoTransform: (index: number) => void;
+  setSlotCaption: (index: number, caption: string) => void;
   setPhotosBatch: (dataUrls: string[]) => void;
   setActiveSlotIndex: (index: number) => void;
   setRetakeSlotIndex: (index: number | null) => void;
   setFilterId: (filterId: FilterId) => void;
   setFrameId: (frameId: FrameId) => void;
   setCustomTheme: (theme: CustomThemeSpec | null) => void;
+  updateCustomTheme: (patch: Partial<CustomThemeSpec>) => void;
   applyTemplatePreset: (
     layout: LayoutId,
     frameId: FrameId,
@@ -64,6 +89,8 @@ export const useBoothStore = create<BoothState>((set) => ({
   sourceMode: "camera",
   layout: "strip-4",
   photos: createEmptySlots("strip-4"),
+  photoTransforms: createDefaultTransforms("strip-4"),
+  slotCaptions: createEmptyCaptions("strip-4"),
   activeSlotIndex: 0,
   retakeSlotIndex: null,
   filterId: "original",
@@ -83,10 +110,20 @@ export const useBoothStore = create<BoothState>((set) => ({
     set((state) => {
       const targetCount = LAYOUT_SLOT_COUNTS[layout];
       const nextPhotos = Array.from({ length: targetCount }, (_, i) => state.photos[i] ?? null);
+      const nextTransforms = Array.from(
+        { length: targetCount },
+        (_, i) => state.photoTransforms[i] ?? { ...DEFAULT_TRANSFORM }
+      );
+      const nextCaptions = Array.from(
+        { length: targetCount },
+        (_, i) => state.slotCaptions[i] ?? ""
+      );
       const nextActive = Math.min(state.activeSlotIndex, targetCount - 1);
       return {
         layout,
         photos: nextPhotos,
+        photoTransforms: nextTransforms,
+        slotCaptions: nextCaptions,
         activeSlotIndex: Math.max(0, nextActive),
         retakeSlotIndex: null,
       };
@@ -95,12 +132,15 @@ export const useBoothStore = create<BoothState>((set) => ({
   setPhotoAt: (index, dataUrl) =>
     set((state) => {
       const next = [...state.photos];
+      const nextTransforms = [...state.photoTransforms];
       if (index >= 0 && index < next.length) {
         next[index] = dataUrl;
+        nextTransforms[index] = { ...DEFAULT_TRANSFORM };
       }
       const firstEmpty = next.findIndex((p) => p === null);
       return {
         photos: next,
+        photoTransforms: nextTransforms,
         activeSlotIndex: firstEmpty === -1 ? next.length - 1 : firstEmpty,
         retakeSlotIndex: null,
       };
@@ -109,13 +149,79 @@ export const useBoothStore = create<BoothState>((set) => ({
   clearPhotoAt: (index) =>
     set((state) => {
       const next = [...state.photos];
+      const nextTransforms = [...state.photoTransforms];
       if (index >= 0 && index < next.length) {
         next[index] = null;
+        nextTransforms[index] = { ...DEFAULT_TRANSFORM };
       }
       return {
         photos: next,
+        photoTransforms: nextTransforms,
         activeSlotIndex: index,
       };
+    }),
+
+  swapPhotos: (fromIdx, toIdx) =>
+    set((state) => {
+      if (
+        fromIdx === toIdx ||
+        fromIdx < 0 ||
+        toIdx < 0 ||
+        fromIdx >= state.photos.length ||
+        toIdx >= state.photos.length
+      ) {
+        return state;
+      }
+      const nextPhotos = [...state.photos];
+      const nextTransforms = [...state.photoTransforms];
+      const nextCaptions = [...state.slotCaptions];
+      [nextPhotos[fromIdx], nextPhotos[toIdx]] = [nextPhotos[toIdx], nextPhotos[fromIdx]];
+      [nextTransforms[fromIdx], nextTransforms[toIdx]] = [
+        nextTransforms[toIdx],
+        nextTransforms[fromIdx],
+      ];
+      [nextCaptions[fromIdx], nextCaptions[toIdx]] = [
+        nextCaptions[toIdx],
+        nextCaptions[fromIdx],
+      ];
+      return {
+        photos: nextPhotos,
+        photoTransforms: nextTransforms,
+        slotCaptions: nextCaptions,
+        activeSlotIndex: toIdx,
+      };
+    }),
+
+  setPhotoTransform: (index, patch) =>
+    set((state) => {
+      const next = [...state.photoTransforms];
+      if (index >= 0 && index < next.length) {
+        const cur = next[index] ?? { ...DEFAULT_TRANSFORM };
+        next[index] = {
+          zoom: Math.min(2.5, Math.max(1, patch.zoom ?? cur.zoom)),
+          offsetX: Math.min(1, Math.max(-1, patch.offsetX ?? cur.offsetX)),
+          offsetY: Math.min(1, Math.max(-1, patch.offsetY ?? cur.offsetY)),
+        };
+      }
+      return { photoTransforms: next };
+    }),
+
+  resetPhotoTransform: (index) =>
+    set((state) => {
+      const next = [...state.photoTransforms];
+      if (index >= 0 && index < next.length) {
+        next[index] = { ...DEFAULT_TRANSFORM };
+      }
+      return { photoTransforms: next };
+    }),
+
+  setSlotCaption: (index, caption) =>
+    set((state) => {
+      const next = [...state.slotCaptions];
+      if (index >= 0 && index < next.length) {
+        next[index] = caption.slice(0, 24);
+      }
+      return { slotCaptions: next };
     }),
 
   setPhotosBatch: (dataUrls) =>
@@ -138,6 +244,12 @@ export const useBoothStore = create<BoothState>((set) => ({
       customTheme,
       frameId: customTheme ? "custom-auto" : "studio-obsidian",
     }),
+  updateCustomTheme: (patch) =>
+    set((state) =>
+      state.customTheme
+        ? { customTheme: { ...state.customTheme, ...patch } }
+        : state
+    ),
   applyTemplatePreset: (layout, frameId, titleText, customTheme) =>
     set((state) => {
       const targetCount = LAYOUT_SLOT_COUNTS[layout];
@@ -148,6 +260,8 @@ export const useBoothStore = create<BoothState>((set) => ({
         customTheme: customTheme ?? null,
         titleText: titleText ? titleText.slice(0, 24) : state.titleText,
         photos: nextPhotos,
+        photoTransforms: createDefaultTransforms(layout),
+        slotCaptions: createEmptyCaptions(layout),
         activeSlotIndex: 0,
         retakeSlotIndex: null,
         stage: "capture",
@@ -168,6 +282,8 @@ export const useBoothStore = create<BoothState>((set) => ({
   resetPhotos: () =>
     set((state) => ({
       photos: createEmptySlots(state.layout),
+      photoTransforms: createDefaultTransforms(state.layout),
+      slotCaptions: createEmptyCaptions(state.layout),
       activeSlotIndex: 0,
       retakeSlotIndex: null,
     })),
@@ -176,6 +292,8 @@ export const useBoothStore = create<BoothState>((set) => ({
     set((state) => ({
       stage: "setup",
       photos: createEmptySlots(state.layout),
+      photoTransforms: createDefaultTransforms(state.layout),
+      slotCaptions: createEmptyCaptions(state.layout),
       activeSlotIndex: 0,
       retakeSlotIndex: null,
     })),
