@@ -15,12 +15,13 @@ import {
 import { FILTER_CATALOG } from "../lib/filters";
 import { FRAME_CATALOG, computeGeometry } from "../lib/frames";
 import { downsampleImageFile, renderPhotoStrip } from "../lib/stripRenderer";
-import { generateThemeFromPrompt } from "../lib/themeGenerator";
+import { COQUETTE_THEMES, generateThemeFromPrompt } from "../lib/themeGenerator";
 import { DEFAULT_TRANSFORM, useBoothStore } from "../store/useBoothStore";
 import type { FrameCategory } from "../types/booth";
 
 const CATEGORIES: { id: "all" | FrameCategory; label: string }[] = [
   { id: "all", label: "Semua" },
+  { id: "coquette", label: "Coquette" },
   { id: "trend", label: "Trend" },
   { id: "genz", label: "Gen Z" },
   { id: "minimal", label: "Minimal" },
@@ -463,6 +464,39 @@ export function FramePicker() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-1">
+                  {(category === "all" || category === "coquette") &&
+                    COQUETTE_THEMES.map((item) => {
+                      const active =
+                        frameId === "custom-auto" &&
+                        customTheme?.customBgDataUrl === item.previewUrl;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setCustomTheme({ ...item.theme })}
+                          className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+                            active
+                              ? "bg-white/10 border-white ring-1 ring-white/30"
+                              : "bg-[#0B0B0D] border-white/10 hover:border-white/25"
+                          }`}
+                        >
+                          <img
+                            src={item.previewUrl}
+                            alt={item.name}
+                            className="h-7 w-7 rounded-lg border border-white/15 object-cover shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#FAFAFA] truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-[10px] uppercase tracking-[0.14em] text-pink-300">
+                              coquette
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+
                   {visibleFrames.map((frame) => {
                     const active = frame.id === frameId;
                     return (

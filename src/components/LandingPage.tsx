@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Camera, Heart, Sparkles, Upload, Wand2 } from "lucide-react";
 import { LAYOUT_SLOT_COUNTS, useBoothStore } from "../store/useBoothStore";
 import { renderPhotoStrip } from "../lib/stripRenderer";
-import { generateThemeFromPrompt } from "../lib/themeGenerator";
+import { COQUETTE_THEMES, generateThemeFromPrompt } from "../lib/themeGenerator";
 import type { CustomThemeSpec, FrameId, LayoutId } from "../types/booth";
 
 interface TemplateCardSpec {
@@ -22,7 +22,25 @@ const TEMPLATE_SHOWCASE: TemplateCardSpec[] = [
     subtitle: "Putih Semi-Pink • Gen Z",
     layout: "strip-3",
     frameId: "coquette-ribbon",
-    titleText: "ISAA STUDIO",
+    titleText: "TPHOTOBOOTH",
+  },
+  {
+    id: "coquette-hibiscus-showcase",
+    name: "Coquette Hibiscus",
+    subtitle: "Vintage Wine • Coquette",
+    layout: "strip-4",
+    frameId: "custom-auto",
+    titleText: "TPHOTOBOOTH",
+    customTheme: COQUETTE_THEMES[0].theme,
+  },
+  {
+    id: "coquette-lace-showcase",
+    name: "Coquette Espresso Lace",
+    subtitle: "Polka & Lace • Coquette",
+    layout: "strip-3",
+    frameId: "custom-auto",
+    titleText: "TPHOTOBOOTH",
+    customTheme: COQUETTE_THEMES[4].theme,
   },
   {
     id: "f1-4",

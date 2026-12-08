@@ -59,7 +59,7 @@ export type StageId = "landing" | "setup" | "capture" | "styling" | "print";
 
 export type SourceMode = "camera" | "upload";
 
-export type FrameCategory = "minimal" | "analog" | "editorial" | "event" | "trend" | "genz";
+export type FrameCategory = "coquette" | "minimal" | "analog" | "editorial" | "event" | "trend" | "genz";
 
 export interface SlotRect {
   x: number;
