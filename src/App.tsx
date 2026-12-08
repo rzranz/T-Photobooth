@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, ShieldCheck, Upload } from "lucide-react";
+import { Camera, ShieldCheck, Upload } from "lucide-react";
 import { CameraStage } from "./components/CameraStage";
 import { FramePicker } from "./components/FramePicker";
 import { LandingPage } from "./components/LandingPage";
@@ -159,15 +159,12 @@ export function App() {
             {/* Minimal Studio Heading */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A1A1AA] mb-1.5">
-                  Direct-to-Studio • Zero Upload
-                </p>
                 <h1 className="text-2xl sm:text-4xl font-black tracking-[-0.03em] text-[#FAFAFA]">
-                  PILIH LAYOUT & SUMBER FOTO
+                  PILIH LAYOUT &amp; SUMBER FOTO
                 </h1>
               </div>
               <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
-                <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
                 <span>100% Diproses di Browser</span>
               </div>
             </div>
@@ -259,10 +256,9 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setStage("capture")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#09090B] hover:bg-zinc-200 transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#09090B] hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer"
               >
                 <span>Masuk ke Ruang Studio</span>
-                <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>

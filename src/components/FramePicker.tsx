@@ -5,12 +5,12 @@ import {
   Calendar,
   ImagePlus,
   Move,
+  Palette,
   Printer,
   RefreshCw,
   RotateCcw,
-  Sparkles,
+  SlidersHorizontal,
   Type,
-  Wand2,
 } from "lucide-react";
 import { FILTER_CATALOG } from "../lib/filters";
 import { FRAME_CATALOG, computeGeometry } from "../lib/frames";
@@ -253,7 +253,7 @@ export function FramePicker() {
                 : "text-[#A1A1AA] hover:text-white"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Frame</span>
           </button>
           <button
@@ -328,7 +328,7 @@ export function FramePicker() {
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <Wand2 className="h-3.5 w-3.5 text-pink-400" />
+                    <Palette className="h-3.5 w-3.5 text-pink-400" aria-hidden="true" />
                     <span>Edit Frame</span>
                   </span>
                   <span className="text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
@@ -340,7 +340,7 @@ export function FramePicker() {
                   <div className="rounded-xl bg-[#0B0B0D] border border-white/10 p-3 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-pink-300">
-                    <Wand2 className="h-3.5 w-3.5" />
+                    <Palette className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Auto-Generate Tema</span>
                   </span>
                   {frameId === "custom-auto" && (

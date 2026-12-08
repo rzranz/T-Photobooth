@@ -423,7 +423,7 @@ export default function PrintStage3D() {
       <div className="lg:col-span-5 flex flex-col justify-between gap-6 rounded-2xl bg-[#18181B] border border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA]">
-            Stage 04 — Studio Print
+            Stage 04: Studio Print
           </p>
           <h2 className="text-2xl font-black tracking-tight text-[#FAFAFA]">
             STRIP SIAP DIUNDUH
