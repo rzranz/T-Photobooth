@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Calendar, Printer, Sparkles, Type } from "lucide-react";
+import { ArrowLeft, Calendar, ImagePlus, Printer, RefreshCw, Sparkles, Type, Wand2 } from "lucide-react";
 import { FILTER_CATALOG } from "../lib/filters";
 import { FRAME_CATALOG } from "../lib/frames";
-import { renderPhotoStrip } from "../lib/stripRenderer";
+import { downsampleImageFile, renderPhotoStrip } from "../lib/stripRenderer";
+import { generateThemeFromPrompt } from "../lib/themeGenerator";
 import { useBoothStore } from "../store/useBoothStore";
 import type { FrameCategory } from "../types/booth";
 
@@ -21,18 +22,23 @@ export function FramePicker() {
   const photos = useBoothStore((s) => s.photos);
   const filterId = useBoothStore((s) => s.filterId);
   const frameId = useBoothStore((s) => s.frameId);
+  const customTheme = useBoothStore((s) => s.customTheme);
   const titleText = useBoothStore((s) => s.titleText);
   const showDate = useBoothStore((s) => s.showDate);
 
   const setFilterId = useBoothStore((s) => s.setFilterId);
   const setFrameId = useBoothStore((s) => s.setFrameId);
+  const setCustomTheme = useBoothStore((s) => s.setCustomTheme);
   const setTitleText = useBoothStore((s) => s.setTitleText);
   const setShowDate = useBoothStore((s) => s.setShowDate);
   const setStage = useBoothStore((s) => s.setStage);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgFileInputRef = useRef<HTMLInputElement | null>(null);
   const [category, setCategory] = useState<"all" | FrameCategory>("all");
   const [isRendering, setIsRendering] = useState(false);
+  const [themePrompt, setThemePrompt] = useState(customTheme?.prompt ?? "");
+  const [variation, setVariation] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +53,7 @@ export function FramePicker() {
           filterId,
           titleText,
           showDate,
+          customTheme,
         });
       } finally {
         if (!cancelled) setIsRendering(false);
@@ -57,7 +64,28 @@ export function FramePicker() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [photos, layout, frameId, filterId, titleText, showDate]);
+  }, [photos, layout, frameId, filterId, titleText, showDate, customTheme]);
+
+  const handleGenerateTheme = (nextVar = 0) => {
+    const prompt = themePrompt.trim() || "Cute Pink Studio";
+    const generated = generateThemeFromPrompt(prompt, nextVar, customTheme?.customBgDataUrl);
+    setVariation(nextVar);
+    setCustomTheme(generated);
+  };
+
+  const handleCustomBgUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await downsampleImageFile(file, 1440);
+      const base =
+        customTheme ?? generateThemeFromPrompt(themePrompt || "Custom Photo Bg", 0, dataUrl);
+      setCustomTheme({ ...base, customBgDataUrl: dataUrl });
+    } catch {
+      // Ignore invalid image
+    }
+  };
 
   const visibleFrames =
     category === "all"
@@ -115,7 +143,62 @@ export function FramePicker() {
             </div>
           </div>
 
-          {/* Section 2: Procedural Frames */}
+          {/* Section 2: Auto-Generate Custom Theme */}
+          <div className="rounded-xl bg-[#0B0B0D] border border-white/10 p-3 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-pink-300">
+                <Wand2 className="h-3.5 w-3.5" />
+                <span>Auto-Generate Tema</span>
+              </span>
+              {frameId === "custom-auto" && (
+                <button
+                  type="button"
+                  onClick={() => handleGenerateTheme(variation + 1)}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA] hover:text-white cursor-pointer"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  <span>Acak</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={themePrompt}
+                onChange={(e) => setThemePrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleGenerateTheme(0);
+                }}
+                placeholder="Ketik tema (mis: Wanted, Sunset, Neon)"
+                className="flex-1 min-w-0 rounded-lg bg-[#18181B] border border-white/10 focus:border-pink-400/60 focus:outline-none px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-zinc-500"
+              />
+              <button
+                type="button"
+                onClick={() => handleGenerateTheme(0)}
+                className="shrink-0 rounded-lg bg-pink-500 hover:bg-pink-600 px-3 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
+              >
+                Buat
+              </button>
+              <button
+                type="button"
+                onClick={() => bgFileInputRef.current?.click()}
+                title="Unggah Gambar Background Sendiri"
+                className="shrink-0 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 p-2 text-[#FAFAFA] transition-colors cursor-pointer"
+              >
+                <ImagePlus className="h-4 w-4" />
+              </button>
+              <input
+                ref={bgFileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleCustomBgUpload}
+                className="hidden"
+              />
+            </div>
+          </div>
+
+          {/* Section 3: Procedural Frames */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA]">

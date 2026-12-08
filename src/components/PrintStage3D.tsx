@@ -26,6 +26,7 @@ export default function PrintStage3D() {
   const photos = useBoothStore((s) => s.photos);
   const filterId = useBoothStore((s) => s.filterId);
   const frameId = useBoothStore((s) => s.frameId);
+  const customTheme = useBoothStore((s) => s.customTheme);
   const titleText = useBoothStore((s) => s.titleText);
   const showDate = useBoothStore((s) => s.showDate);
 
@@ -66,6 +67,7 @@ export default function PrintStage3D() {
         filterId,
         titleText,
         showDate,
+        customTheme,
       });
 
       if (cancelled) return;
@@ -114,7 +116,7 @@ export default function PrintStage3D() {
       const slotY = 1.45;
       printerGroup.position.set(0, slotY + 0.34, 0);
 
-      const housingGeo = new THREE.BoxGeometry(3.4, 0.72, 1.25);
+      const housingGeo = new THREE.BoxGeometry(3.6, 0.72, 1.25);
       const housingMat = new THREE.MeshStandardMaterial({
         color: 0x18181b,
         metalness: 0.55,
@@ -123,7 +125,7 @@ export default function PrintStage3D() {
       const housingMesh = new THREE.Mesh(housingGeo, housingMat);
       disposables.push(housingGeo, housingMat);
 
-      const bevelGeo = new THREE.BoxGeometry(3.46, 0.12, 1.3);
+      const bevelGeo = new THREE.BoxGeometry(3.66, 0.12, 1.3);
       const bevelMat = new THREE.MeshStandardMaterial({
         color: 0x27272a,
         metalness: 0.65,
@@ -133,7 +135,7 @@ export default function PrintStage3D() {
       bevelMesh.position.set(0, -0.32, 0);
       disposables.push(bevelGeo, bevelMat);
 
-      const slitGeo = new THREE.BoxGeometry(2.65, 0.06, 0.14);
+      const slitGeo = new THREE.BoxGeometry(2.85, 0.06, 0.14);
       const slitMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
       const slitMesh = new THREE.Mesh(slitGeo, slitMat);
       slitMesh.position.set(0, -0.35, 0.58);
@@ -316,7 +318,7 @@ export default function PrintStage3D() {
       }
       stripCanvasRef.current = null;
     };
-  }, [photos, layout, frameId, filterId, titleText, showDate]);
+  }, [photos, layout, frameId, filterId, titleText, showDate, customTheme]);
 
   const handleDownload = useCallback(async () => {
     const canvas = stripCanvasRef.current;
