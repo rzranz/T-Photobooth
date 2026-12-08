@@ -8,6 +8,8 @@ import type { FrameCategory } from "../types/booth";
 
 const CATEGORIES: { id: "all" | FrameCategory; label: string }[] = [
   { id: "all", label: "Semua" },
+  { id: "trend", label: "Trend" },
+  { id: "genz", label: "Gen Z" },
   { id: "minimal", label: "Minimal" },
   { id: "analog", label: "Analog" },
   { id: "editorial", label: "Editorial" },
@@ -117,7 +119,7 @@ export function FramePicker() {
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA]">
-                10 Frame Prosedural
+                16 Frame Prosedural
               </span>
               <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                 {CATEGORIES.map((c) => (

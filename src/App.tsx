@@ -1,6 +1,7 @@
 import { ArrowRight, Camera, ShieldCheck, Upload } from "lucide-react";
 import { CameraStage } from "./components/CameraStage";
 import { FramePicker } from "./components/FramePicker";
+import { LandingPage } from "./components/LandingPage";
 import { PrintStageLazy } from "./components/PrintStageLazy";
 import { UploadStage } from "./components/UploadStage";
 import { LAYOUT_CATALOG } from "./lib/frames";
@@ -43,6 +44,38 @@ function LayoutSilhouette({ layoutId }: { layoutId: LayoutId }) {
       </div>
     );
   }
+  if (layoutId === "strip-3") {
+    return (
+      <div className="flex flex-col gap-1 w-8 h-16 p-1 rounded border border-white/20 bg-[#0B0B0D]">
+        <div className="flex-1 rounded-[1px] bg-white/20" />
+        <div className="flex-1 rounded-[1px] bg-white/20" />
+        <div className="flex-1 rounded-[1px] bg-white/20" />
+      </div>
+    );
+  }
+  if (layoutId === "grid-3x2") {
+    return (
+      <div className="grid grid-cols-2 gap-1 w-11 h-16 p-1.5 rounded border border-white/20 bg-[#0B0B0D]">
+        <div className="rounded-[1px] bg-white/20" />
+        <div className="rounded-[1px] bg-white/20" />
+        <div className="rounded-[1px] bg-white/20" />
+        <div className="rounded-[1px] bg-white/20" />
+        <div className="rounded-[1px] bg-white/20" />
+        <div className="rounded-[1px] bg-white/20" />
+      </div>
+    );
+  }
+  if (layoutId === "bento-3") {
+    return (
+      <div className="flex flex-col gap-1 w-12 h-14 p-1.5 rounded border border-white/20 bg-[#0B0B0D]">
+        <div className="flex-1 rounded-[1px] bg-white/25" />
+        <div className="grid grid-cols-2 gap-1 flex-1">
+          <div className="rounded-[1px] bg-white/20" />
+          <div className="rounded-[1px] bg-white/20" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col w-11 h-14 p-1.5 pb-3 rounded border border-white/20 bg-[#0B0B0D]">
       <div className="flex-1 rounded-[1px] bg-white/20" />
@@ -63,6 +96,10 @@ export function App() {
   const hasAnyPhoto = photos.some(Boolean);
   const currentStageIndex = STAGES.findIndex((s) => s.id === stage);
 
+  if (stage === "landing") {
+    return <LandingPage />;
+  }
+
   const canNavigateTo = (target: StageId, idx: number): boolean => {
     if (target === "setup" || target === "capture") return true;
     if (idx <= currentStageIndex) return true;
@@ -76,7 +113,7 @@ export function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => setStage("setup")}
+            onClick={() => setStage("landing")}
             className="flex items-baseline gap-2 cursor-pointer"
           >
             <span className="text-base sm:text-lg font-black tracking-[-0.03em] text-white">

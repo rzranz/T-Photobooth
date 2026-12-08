@@ -385,7 +385,11 @@ export function CameraStage() {
                 ? "grid-cols-1 max-w-[220px] mx-auto w-full"
                 : photos.length === 2
                   ? "grid-cols-2"
-                  : "grid-cols-4 lg:grid-cols-2"
+                  : photos.length === 3
+                    ? "grid-cols-3 lg:grid-cols-2"
+                    : photos.length === 6
+                      ? "grid-cols-3 lg:grid-cols-2"
+                      : "grid-cols-4 lg:grid-cols-2"
             }`}
           >
             {photos.map((src, idx) => {
