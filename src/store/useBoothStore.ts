@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { FilterId, FrameId, LayoutId, SourceMode, StageId } from "../types/booth";
+import type { CustomThemeSpec, FilterId, FrameId, LayoutId, SourceMode, StageId } from "../types/booth";
 
 export const LAYOUT_SLOT_COUNTS: Record<LayoutId, number> = {
   "strip-4": 4,
@@ -20,6 +20,7 @@ interface BoothState {
   retakeSlotIndex: number | null;
   filterId: FilterId;
   frameId: FrameId;
+  customTheme: CustomThemeSpec | null;
   titleText: string;
   showDate: boolean;
   timerSeconds: 0 | 3 | 5;
@@ -37,6 +38,13 @@ interface BoothState {
   setRetakeSlotIndex: (index: number | null) => void;
   setFilterId: (filterId: FilterId) => void;
   setFrameId: (frameId: FrameId) => void;
+  setCustomTheme: (theme: CustomThemeSpec | null) => void;
+  applyTemplatePreset: (
+    layout: LayoutId,
+    frameId: FrameId,
+    titleText?: string,
+    customTheme?: CustomThemeSpec | null
+  ) => void;
   setTitleText: (title: string) => void;
   setShowDate: (show: boolean) => void;
   setTimerSeconds: (sec: 0 | 3 | 5) => void;
@@ -60,6 +68,7 @@ export const useBoothStore = create<BoothState>((set) => ({
   retakeSlotIndex: null,
   filterId: "original",
   frameId: "studio-obsidian",
+  customTheme: null,
   titleText: "TPHOTOBOOTH",
   showDate: true,
   timerSeconds: 3,
@@ -124,6 +133,26 @@ export const useBoothStore = create<BoothState>((set) => ({
   setRetakeSlotIndex: (retakeSlotIndex) => set({ retakeSlotIndex }),
   setFilterId: (filterId) => set({ filterId }),
   setFrameId: (frameId) => set({ frameId }),
+  setCustomTheme: (customTheme) =>
+    set({
+      customTheme,
+      frameId: customTheme ? "custom-auto" : "studio-obsidian",
+    }),
+  applyTemplatePreset: (layout, frameId, titleText, customTheme) =>
+    set((state) => {
+      const targetCount = LAYOUT_SLOT_COUNTS[layout];
+      const nextPhotos = Array.from({ length: targetCount }, (_, i) => state.photos[i] ?? null);
+      return {
+        layout,
+        frameId,
+        customTheme: customTheme ?? null,
+        titleText: titleText ? titleText.slice(0, 24) : state.titleText,
+        photos: nextPhotos,
+        activeSlotIndex: 0,
+        retakeSlotIndex: null,
+        stage: "capture",
+      };
+    }),
   setTitleText: (title) => set({ titleText: title.slice(0, 24) }),
   setShowDate: (showDate) => set({ showDate }),
   setTimerSeconds: (timerSeconds) => set({ timerSeconds }),

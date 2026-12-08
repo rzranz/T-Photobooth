@@ -267,7 +267,7 @@ export function computeGeometry(layoutId: LayoutId, frameId: FrameId): FrameGeom
     padX = 52;
     padTop = 112;
     padBottom = 160;
-  } else if (frameId === "coquette-ribbon" || frameId === "cherry-soda") {
+  } else if (frameId === "coquette-ribbon" || frameId === "cherry-soda" || frameId === "custom-auto") {
     padX = 56;
     padTop = 84;
     padBottom = 172;

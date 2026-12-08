@@ -25,7 +25,26 @@ export type FrameId =
   | "coquette-ribbon"
   | "pixel-arcade"
   | "matcha-cloud"
-  | "cherry-soda";
+  | "cherry-soda"
+  | "custom-auto";
+
+export type ThemePattern = "gradient" | "grid" | "dots" | "stripes" | "waves" | "poster";
+export type ThemeOrnament = "sparkles" | "hearts" | "stars" | "wanted-lines" | "tape" | "none";
+
+export interface CustomThemeSpec {
+  prompt: string;
+  name: string;
+  bgColors: [string, string, string];
+  pattern: ThemePattern;
+  ornament: ThemeOrnament;
+  textColor: string;
+  accentColor: string;
+  slotBorderColor: string;
+  slotRadius: number;
+  badgeText: string;
+  isDark: boolean;
+  customBgDataUrl?: string | null;
+}
 
 export type StageId = "landing" | "setup" | "capture" | "styling" | "print";
 
@@ -57,6 +76,7 @@ export interface StripRenderOptions {
   filterId: FilterId;
   titleText: string;
   showDate: boolean;
+  customTheme?: CustomThemeSpec | null;
 }
 
 export interface LayoutMeta {

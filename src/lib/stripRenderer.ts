@@ -7,6 +7,10 @@ import {
   getFrameMeta,
   roundedRectPath,
 } from "./frames";
+import {
+  drawCustomThemeBackground,
+  drawCustomThemeForeground,
+} from "./themeGenerator";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -131,6 +135,9 @@ export async function renderPhotoStrip(
 
   const geom = computeGeometry(options.layout, options.frameId);
   const frameMeta = getFrameMeta(options.frameId);
+  const isCustomAuto = options.frameId === "custom-auto" && !!options.customTheme;
+  const slotRadius = isCustomAuto ? options.customTheme!.slotRadius : frameMeta.slotRadius;
+  const isDarkFrame = isCustomAuto ? options.customTheme!.isDark : frameMeta.isDark;
 
   targetCanvas.width = geom.width;
   targetCanvas.height = geom.height;
@@ -139,7 +146,19 @@ export async function renderPhotoStrip(
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
   // 1. Background
-  drawFrameBackground(ctx, options.frameId, geom);
+  if (isCustomAuto) {
+    let customBgImg: HTMLImageElement | null = null;
+    if (options.customTheme?.customBgDataUrl) {
+      try {
+        customBgImg = await loadImage(options.customTheme.customBgDataUrl);
+      } catch {
+        customBgImg = null;
+      }
+    }
+    drawCustomThemeBackground(ctx, options.customTheme!, geom, customBgImg);
+  } else {
+    drawFrameBackground(ctx, options.frameId, geom);
+  }
 
   // 2. Photos (aspect-cover crop + pixel filter)
   const loadedImages = await Promise.all(
@@ -159,7 +178,7 @@ export async function renderPhotoStrip(
     const img = loadedImages[i];
 
     ctx.save();
-    roundedRectPath(ctx, slot.x, slot.y, slot.w, slot.h, frameMeta.slotRadius);
+    roundedRectPath(ctx, slot.x, slot.y, slot.w, slot.h, slotRadius);
     ctx.clip();
 
     if (img) {
@@ -188,9 +207,9 @@ export async function renderPhotoStrip(
       }
     } else {
       // Empty slot placeholder
-      ctx.fillStyle = frameMeta.isDark ? "#1C1C21" : "#E4E4E7";
+      ctx.fillStyle = isDarkFrame ? "#1C1C21" : "#E4E4E7";
       ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
-      ctx.fillStyle = frameMeta.isDark ? "#52525B" : "#A1A1AA";
+      ctx.fillStyle = isDarkFrame ? "#52525B" : "#A1A1AA";
       ctx.font = `700 28px "Poppins", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -200,7 +219,11 @@ export async function renderPhotoStrip(
   }
 
   // 3. Foreground ornaments & typography
-  drawFrameForeground(ctx, options.frameId, geom, options.titleText, options.showDate);
+  if (isCustomAuto) {
+    drawCustomThemeForeground(ctx, options.customTheme!, geom, options.titleText, options.showDate);
+  } else {
+    drawFrameForeground(ctx, options.frameId, geom, options.titleText, options.showDate);
+  }
 
   return targetCanvas;
 }
