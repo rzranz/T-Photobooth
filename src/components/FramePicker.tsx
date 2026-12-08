@@ -72,6 +72,7 @@ export function FramePicker() {
   const [variation, setVariation] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState(0);
   const [swapSourceSlot, setSwapSourceSlot] = useState<number | null>(null);
+  const [showFrameEditor, setShowFrameEditor] = useState(false);
 
   useEffect(() => {
     if (selectedSlot >= photos.length) {
@@ -315,8 +316,28 @@ export function FramePicker() {
                 </div>
               </div>
 
-              {/* Auto-Generate Theme + Custom Background */}
-              <div className="rounded-xl bg-[#0B0B0D] border border-white/10 p-3 flex flex-col gap-2.5">
+              {/* Edit Frame Toggle + Collapsible Auto-Generate Theme & Background Framing */}
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowFrameEditor((v) => !v)}
+                  className={`w-full inline-flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    showFrameEditor
+                      ? "bg-pink-500/15 border-pink-400/50 text-pink-200"
+                      : "bg-[#0B0B0D] border-white/10 hover:border-white/25 text-[#FAFAFA]"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Wand2 className="h-3.5 w-3.5 text-pink-400" />
+                    <span>Edit Frame</span>
+                  </span>
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
+                    {showFrameEditor ? "Tutup" : "Custom Tema & BG"}
+                  </span>
+                </button>
+
+                {showFrameEditor && (
+                  <div className="rounded-xl bg-[#0B0B0D] border border-white/10 p-3 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-pink-300">
                     <Wand2 className="h-3.5 w-3.5" />
@@ -437,6 +458,8 @@ export function FramePicker() {
                         {Math.round((customTheme.bgOffsetY ?? 0) * 100)}%
                       </span>
                     </label>
+                  </div>
+                )}
                   </div>
                 )}
               </div>
