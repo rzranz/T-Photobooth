@@ -5,6 +5,7 @@ import {
   FlipHorizontal2,
   RefreshCw,
   RotateCcw,
+  Sun,
   Timer,
   Upload,
   Zap,
@@ -24,6 +25,8 @@ export function CameraStage() {
   const isMirrored = useBoothStore((s) => s.isMirrored);
   const facingMode = useBoothStore((s) => s.facingMode);
   const flashEnabled = useBoothStore((s) => s.flashEnabled);
+  const ringLightEnabled = useBoothStore((s) => s.ringLightEnabled);
+  const ringLightTone = useBoothStore((s) => s.ringLightTone);
 
   const setPhotoAt = useBoothStore((s) => s.setPhotoAt);
   const clearPhotoAt = useBoothStore((s) => s.clearPhotoAt);
@@ -33,6 +36,8 @@ export function CameraStage() {
   const toggleMirror = useBoothStore((s) => s.toggleMirror);
   const toggleFacingMode = useBoothStore((s) => s.toggleFacingMode);
   const toggleFlash = useBoothStore((s) => s.toggleFlash);
+  const toggleRingLight = useBoothStore((s) => s.toggleRingLight);
+  const setRingLightTone = useBoothStore((s) => s.setRingLightTone);
   const setStage = useBoothStore((s) => s.setStage);
   const setSourceMode = useBoothStore((s) => s.setSourceMode);
 
@@ -183,8 +188,33 @@ export function CameraStage() {
     setTimerSeconds(next);
   };
 
+  const ringLightStyle =
+    ringLightTone === "warm"
+      ? {
+          borderColor: "rgba(255, 242, 218, 0.95)",
+          boxShadow: "inset 0 0 90px 28px rgba(255, 232, 195, 0.58)",
+        }
+      : ringLightTone === "cool"
+        ? {
+            borderColor: "rgba(238, 247, 255, 0.95)",
+            boxShadow: "inset 0 0 90px 28px rgba(219, 240, 255, 0.56)",
+          }
+        : {
+            borderColor: "rgba(255, 255, 255, 0.95)",
+            boxShadow: "inset 0 0 90px 28px rgba(255, 255, 255, 0.55)",
+          };
+
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-8 w-full max-w-6xl mx-auto">
+      {/* MacBook-style Screen Edge Ring Light Overlay */}
+      {ringLightEnabled && (
+        <div
+          aria-hidden="true"
+          style={ringLightStyle}
+          className="fixed inset-0 z-40 pointer-events-none border-[14px] sm:border-[24px] rounded-[20px] sm:rounded-[32px] transition-all duration-200"
+        />
+      )}
+
       {/* Screen Flash Overlay */}
       {isFlashing && (
         <div
@@ -315,6 +345,21 @@ export function CameraStage() {
               {flashEnabled ? <Zap className="h-4 w-4" /> : <ZapOff className="h-4 w-4" />}
               <span className="hidden sm:inline">Flash</span>
             </button>
+
+            <button
+              type="button"
+              onClick={toggleRingLight}
+              aria-pressed={ringLightEnabled}
+              title="Ring Light (Efek Cahaya Layar MacBook)"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                ringLightEnabled
+                  ? "bg-amber-200 border-amber-100 text-[#09090B] font-semibold"
+                  : "bg-white/5 border-white/10 text-[#A1A1AA] hover:bg-white/10"
+              }`}
+            >
+              <Sun className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Ring Light</span>
+            </button>
           </div>
 
           {/* Primary Shutter Button */}
@@ -361,32 +406,62 @@ export function CameraStage() {
           </div>
         </div>
 
-        {/* Live 1-Tap Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#18181B] border border-white/10 px-3.5 py-2.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA] mr-1">
-            Filter:
-          </span>
-          {FILTER_CATALOG.map((f) => {
-            const active = f.id === filterId;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilterId(f.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                  active
-                    ? "bg-white text-[#09090B] border-white font-semibold"
-                    : "bg-[#0B0B0D] text-[#FAFAFA] border-white/10 hover:border-white/25"
-                }`}
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-full border border-black/20 shrink-0"
-                  style={{ backgroundColor: f.swatchColor }}
-                />
-                <span>{f.name}</span>
-              </button>
-            );
-          })}
+        {/* Live 1-Tap Filter Bar + Ring Light Tone */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#18181B] border border-white/10 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA] mr-1">
+              Filter:
+            </span>
+            {FILTER_CATALOG.map((f) => {
+              const active = f.id === filterId;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilterId(f.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    active
+                      ? "bg-white text-[#09090B] border-white font-semibold"
+                      : "bg-[#0B0B0D] text-[#FAFAFA] border-white/10 hover:border-white/25"
+                  }`}
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-black/20 shrink-0"
+                    style={{ backgroundColor: f.swatchColor }}
+                  />
+                  <span>{f.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {ringLightEnabled && (
+            <div className="flex items-center gap-1.5 border-t sm:border-t-0 sm:border-l border-white/10 pt-2 sm:pt-0 sm:pl-3 w-full sm:w-auto">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200 mr-1">
+                Cahaya:
+              </span>
+              {(
+                [
+                  { id: "natural", label: "Netral" },
+                  { id: "warm", label: "Hangat" },
+                  { id: "cool", label: "Sejuk" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setRingLightTone(t.id)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    ringLightTone === t.id
+                      ? "bg-amber-200 text-[#09090B]"
+                      : "bg-[#0B0B0D] text-[#A1A1AA] hover:text-white border border-white/10"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

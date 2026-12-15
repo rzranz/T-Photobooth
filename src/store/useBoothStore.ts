@@ -47,6 +47,8 @@ interface BoothState {
   isMirrored: boolean;
   facingMode: "user" | "environment";
   flashEnabled: boolean;
+  ringLightEnabled: boolean;
+  ringLightTone: "natural" | "warm" | "cool";
 
   setStage: (stage: StageId) => void;
   setSourceMode: (mode: SourceMode) => void;
@@ -76,6 +78,8 @@ interface BoothState {
   toggleMirror: () => void;
   toggleFacingMode: () => void;
   toggleFlash: () => void;
+  toggleRingLight: () => void;
+  setRingLightTone: (tone: "natural" | "warm" | "cool") => void;
   resetPhotos: () => void;
   resetSession: () => void;
 }
@@ -102,6 +106,8 @@ export const useBoothStore = create<BoothState>((set) => ({
   isMirrored: true,
   facingMode: "user",
   flashEnabled: true,
+  ringLightEnabled: false,
+  ringLightTone: "natural",
 
   setStage: (stage) => set({ stage }),
   setSourceMode: (sourceMode) => set({ sourceMode }),
@@ -278,6 +284,8 @@ export const useBoothStore = create<BoothState>((set) => ({
       isMirrored: s.facingMode === "environment",
     })),
   toggleFlash: () => set((s) => ({ flashEnabled: !s.flashEnabled })),
+  toggleRingLight: () => set((s) => ({ ringLightEnabled: !s.ringLightEnabled })),
+  setRingLightTone: (ringLightTone) => set({ ringLightTone }),
 
   resetPhotos: () =>
     set((state) => ({
