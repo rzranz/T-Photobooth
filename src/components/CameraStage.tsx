@@ -191,17 +191,20 @@ export function CameraStage() {
   const ringLightStyle =
     ringLightTone === "warm"
       ? {
-          borderColor: "rgba(255, 242, 218, 0.95)",
-          boxShadow: "inset 0 0 90px 28px rgba(255, 232, 195, 0.58)",
+          borderColor: "#FFF6E5",
+          boxShadow:
+            "inset 0 0 70px 44px rgba(255, 240, 212, 0.95), inset 0 0 220px 80px rgba(255, 232, 195, 0.62)",
         }
       : ringLightTone === "cool"
         ? {
-            borderColor: "rgba(238, 247, 255, 0.95)",
-            boxShadow: "inset 0 0 90px 28px rgba(219, 240, 255, 0.56)",
+            borderColor: "#F0F8FF",
+            boxShadow:
+              "inset 0 0 70px 44px rgba(230, 244, 255, 0.95), inset 0 0 220px 80px rgba(214, 238, 255, 0.62)",
           }
         : {
-            borderColor: "rgba(255, 255, 255, 0.95)",
-            boxShadow: "inset 0 0 90px 28px rgba(255, 255, 255, 0.55)",
+            borderColor: "#FFFFFF",
+            boxShadow:
+              "inset 0 0 70px 44px rgba(255, 255, 255, 0.96), inset 0 0 220px 80px rgba(255, 255, 255, 0.65)",
           };
 
   return (
@@ -211,7 +214,7 @@ export function CameraStage() {
         <div
           aria-hidden="true"
           style={ringLightStyle}
-          className="fixed inset-0 z-40 pointer-events-none border-[14px] sm:border-[24px] rounded-[20px] sm:rounded-[32px] transition-all duration-200"
+          className="fixed inset-0 z-40 pointer-events-none border-[24px] sm:border-[40px] rounded-[20px] sm:rounded-[32px] transition-all duration-200"
         />
       )}
 
